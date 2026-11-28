@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}CanineCare AI - AI-Powered Dog Skin Disease Screening{% endblock %}
+{% block content %}
+
+<section class="ccai-intro-hero">
+  <div class="ccai-container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="ccai-hero-badge mb-3 d-inline-block">🐾 AI-POWERED PET HEALTH PLATFORM</span>
+        <h1 class="mb-3">Screen your dog's skin health in seconds, not days.</h1>
+        <p class="lead mb-4">CanineCare AI uses a trained computer-vision model to screen photos for common
+          dog skin conditions, then connects you with clear guidance and nearby veterinary care &mdash;
+          all backed by real, transparent model performance data.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'accounts:register' %}" class="btn ccai-btn-primary text-white btn-lg px-4">
+            <i class="bi bi-rocket-takeoff"></i> Get Started Free
+          </a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg px-4">Sign In</a>
+        </div>
+
+        <div class="ccai-intro-stats">
+          <div><div class="num">{{ stats.total_images }}</div><div class="label">Dataset Images</div></div>
+          <div><div class="num">{{ stats.num_classes }}</div><div class="label">Disease Classes</div></div>
+          <div><div class="num">{{ proposed_accuracy|floatformat:1 }}%</div><div class="label">Model Accuracy</div></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ccai-3d-stage" id="pawStage">
+          <div class="ccai-3d-glow"></div>
+          <div class="ccai-3d-ground"></div>
+          <div class="ccai-3d-fallback-icon" id="pawFallback">🐾</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ccai-intro-section">
+  <div class="ccai-container">
+    <div class="text-center mb-5">
+      <h2 class="ccai-section-title fs-2">Everything you need in one place</h2>
+      <p class="ccai-section-sub mx-auto" style="max-width:560px;">From instant screening to finding a vet nearby, CanineCare AI brings together the tools pet owners actually need.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="ccai-feature-card">
+          <div class="ccai-feature-icon" style="background:#0f766e;"><i class="bi bi-camera"></i></div>
+          <h6 class="fw-bold mb-2">Instant AI Screening</h6>
+          <p class="small text-muted mb-0">Upload a photo and get a screening result with confidence scores in seconds.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ccai-feature-card">
+          <div class="ccai-feature-icon" style="background:#f97316;"><i class="bi bi-graph-up"></i></div>
+          <h6 class="fw-bold mb-2">Transparent Model Data</h6>
+          <p class="small text-muted mb-0">Every accuracy, precision and recall number comes from a real, documented experiment.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ccai-feature-card">
+          <div class="ccai-feature-icon" style="background:#2563eb;"><i class="bi bi-geo-alt"></i></div>
+          <h6 class="fw-bold mb-2">Nearby Vet Finder</h6>
+          <p class="small text-muted mb-0">Quickly find veterinary clinics when a screening result suggests professional care.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="ccai-feature-card">
+          <div class="ccai-feature-icon" style="background:#9333ea;"><i class="bi bi-chat-heart"></i></div>
+          <h6 class="fw-bold mb-2">Pet Health Assistant</h6>
+          <p class="small text-muted mb-0">Ask a domain-restricted AI assistant about symptoms, prevention and care.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ccai-intro-section pt-0">
+  <div class="ccai-container">
+    <div class="ccai-intro-cta">
+      <h3 class="fw-bold mb-2">Ready to check on your dog's skin health?</h3>
+      <p class="mb-4 opacity-75">Create a free account and run your first AI screening in under a minute.</p>
+      <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg px-4 fw-bold text-primary">Create Free Account</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function () {
+  const stage = document.getElementById('pawStage');
+  const fallback = document.getElementById('pawFallback');
+  if (!stage || typeof THREE === 'undefined') return;
+
+  try {
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height);
+    stage.appendChild(renderer.domElement);
+    fallback.style.display = 'none';
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0.4, 6.2);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+    const key = new THREE.DirectionalLight(0x0f766e, 1.0);
+    key.position.set(3, 4, 5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xf97316, 0.45);
+    rim.position.set(-4, -2, -3);
+    scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+    fill.position.set(-2, 3, -4);
+    scene.add(fill);
+
+    const pawGroup = new THREE.Group();
+    const material = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3, metalness: 0.2 });
+    const accentMaterial = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35, metalness: 0.15 });
+
+    // Main pad
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(1.15, 48, 48), material);
+    pad.scale.set(1, 0.85, 0.7);
+    pawGroup.add(pad);
+
+    // Four toe pads
+    const toePositions = [
+      [-1.15, 1.25, 0.1], [-0.4, 1.55, 0.25], [0.4, 1.55, 0.25], [1.15, 1.25, 0.1],
+    ];
+    toePositions.forEach((pos, i) => {
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), i % 2 === 0 ? material : accentMaterial);
+      toe.position.set(pos[0], pos[1], pos[2]);
+      toe.scale.set(1, 0.9, 0.75);
+      pawGroup.add(toe);
+    });
+
+    scene.add(pawGroup);
+    pawGroup.rotation.x = 0.15;
+
+    // Small orbiting accent shapes for extra depth/motion.
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+    const orbiters = [
+      { radius: 2.6, speed: 0.7, yOffset: 0.6, size: 0.16, color: 0xf97316 },
+      { radius: 2.9, speed: -0.5, yOffset: -0.8, size: 0.13, color: 0x14b8a6 },
+      { radius: 2.3, speed: 0.9, yOffset: -0.3, size: 0.1, color: 0x0f766e },
+    ].map(cfg => {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(cfg.size, 20, 20),
+        new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.4 })
+      );
+      orbitGroup.add(mesh);
+      return { mesh, ...cfg, angle: Math.random() * Math.PI * 2 };
+    });
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 0.3;
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      pawGroup.rotation.y += 0.006;
+      pawGroup.rotation.x += (0.15 + mouseY - pawGroup.rotation.x) * 0.03;
+      pawGroup.rotation.y += (mouseX - 0) * 0.001;
+      pawGroup.position.y = Math.sin(t * 1.1) * 0.12;
+
+      orbiters.forEach(o => {
+        o.angle += 0.01 * o.speed;
+        o.mesh.position.set(Math.cos(o.angle) * o.radius, o.yOffset + Math.sin(t * 0.8 + o.angle) * 0.2, Math.sin(o.angle) * o.radius);
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    });
+  } catch (e) {
+    fallback.style.display = 'flex';
+  }
+})();
+</script>
+{% endblock %}

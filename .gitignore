@@ -1,0 +1,18 @@
+# Local secrets and runtime state
+**/.env
+**/db.sqlite3
+password.txt
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+
+# Dataset, trained weights, and generated outputs are not part of this source-only push
+/Dataset/
+/models/
+/results/
+/webapp/models/
+/webapp/media/
+/webapp/results/
+/scripts/doc_shots/
+/scripts/screenshots/
